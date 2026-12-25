@@ -1,0 +1,1154 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>가나 마스터 - 히라가나 & 카타카나 플래시카드</title>
+    <!-- 모바일 앱(홈 화면 추가) 메타 태그 -->
+    <meta name="theme-color" content="#FAF8F5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="가나 마스터">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E293B'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='60' fill='white' font-family='sans-serif' font-weight='bold'>あ</text></svg>">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Pretendard Font -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Pretendard"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+                        jp: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        washi: '#FAF8F5',      // 따뜻한 오프화이트 (화지 느낌)
+                        navy: {
+                            DEFAULT: '#1E293B',
+                            light: '#334155',
+                            dark: '#0F172A',
+                        },
+                        coral: {
+                            DEFAULT: '#E05A47',
+                            light: '#FDECE9',
+                            hover: '#C84B39',
+                        },
+                        sage: {
+                            DEFAULT: '#10B981',
+                            light: '#ECFDF5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E293B;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 3D 카드 플립 효과 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .card-inner {
+            transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
+        }
+        /* 스크롤바 숨기기 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-coral-light selection:text-coral">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-washi/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- 로고 -->
+            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center font-jp font-bold text-lg shadow-sm">
+                    あ
+                </div>
+                <div>
+                    <h1 class="font-bold text-navy text-base sm:text-lg leading-tight tracking-tight">가나 마스터</h1>
+                    <p class="text-[11px] text-stone-500 font-medium">한 글자 & 실전 단어 플래시카드</p>
+                </div>
+            </div>
+
+            <!-- 상단 큰 모드 전환 탭 -->
+            <nav class="flex bg-stone-200/70 p-1 rounded-2xl w-full sm:w-auto justify-between">
+                <button id="tab-char" onclick="switchAppMode('char')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-navy shadow-sm">
+                    한 글자 모드
+                </button>
+                <button id="tab-word" onclick="switchAppMode('word')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-stone-600 hover:text-navy">
+                    단어 모드
+                </button>
+                <button id="tab-quiz" onclick="switchAppMode('quiz')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-stone-600 hover:text-navy">
+                    퀴즈 모드
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 flex flex-col gap-5">
+
+        <!-- 필터 및 진행률 카드 -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/80 flex flex-col gap-4">
+            
+            <!-- 상단: 퀴즈 모드일 때 출제 기준 표시 + 문자 필터 -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- 퀴즈 대상 선택 (퀴즈 모드 전용) -->
+                    <div id="quiz-source-wrapper" class="hidden bg-coral-light p-1 rounded-xl border border-coral/20 mr-1">
+                        <button data-source="char" onclick="setQuizSource('char')" class="quiz-src-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-coral text-white transition-all">한 글자</button>
+                        <button data-source="word" onclick="setQuizSource('word')" class="quiz-src-btn px-2.5 py-1 rounded-lg text-xs font-bold text-coral hover:bg-white/60 transition-all">단어</button>
+                    </div>
+
+                    <!-- 문자 필터 (전체 / 히라가나 / 카타카나) -->
+                    <div class="inline-flex bg-stone-100 p-1 rounded-xl" id="script-filters">
+                        <button data-script="all" onclick="setScriptFilter('all')" class="script-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-navy shadow-sm">전체</button>
+                        <button data-script="hiragana" onclick="setScriptFilter('hiragana')" class="script-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-600 hover:text-navy">히라가나</button>
+                        <button data-script="katakana" onclick="setScriptFilter('katakana')" class="script-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-600 hover:text-navy">카타카나</button>
+                    </div>
+                </div>
+
+                <!-- 모르는 카드만 보기 토글 -->
+                <label id="unknown-toggle-wrapper" class="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-stone-600 hover:text-navy">
+                    <input type="checkbox" id="unknown-only-toggle" class="w-4 h-4 rounded border-stone-300 text-coral focus:ring-coral cursor-pointer accent-coral">
+                    <span>모르는 카드만 보기</span>
+                </label>
+            </div>
+
+            <!-- 세부 필터 (한 글자 모드: 행 필터 / 단어 모드: 카테고리 필터) -->
+            <div id="sub-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- JS 동적 렌더링 -->
+            </div>
+
+            <!-- 현재 필터 기준 진행률 바 -->
+            <div id="progress-wrapper" class="pt-3 border-t border-stone-100 flex flex-col gap-1.5">
+                <div class="flex justify-between items-center text-xs font-semibold">
+                    <span class="text-stone-500">현재 필터 암기 진행률</span>
+                    <span class="text-coral font-bold" id="progress-text">0 / 92 (0%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-navy to-coral rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= 플래시카드 섹션 (한 글자 / 단어 공용) ========================= -->
+        <section id="flashcard-section" class="flex flex-col items-center gap-5">
+
+            <!-- 빈 상태 안내 -->
+            <div id="empty-state" class="hidden w-full max-w-lg bg-white rounded-3xl p-10 text-center border border-stone-200/80 shadow-sm">
+                <div class="text-5xl mb-3">🎉</div>
+                <h3 class="text-lg font-bold text-navy mb-1">모든 카드를 외웠어요!</h3>
+                <p class="text-sm text-stone-500 mb-5">선택하신 조건의 카드를 모두 암기 완료했습니다.</p>
+                <button onclick="resetUnknownFilter()" class="px-5 py-2.5 bg-navy hover:bg-navy-light text-white text-sm font-semibold rounded-xl transition-colors shadow-sm">
+                    전체 카드 다시 보기
+                </button>
+            </div>
+
+            <!-- 3D 플립 카드 컨테이너 -->
+            <div id="card-container" class="w-full max-w-lg perspective-1000">
+                <div id="flashcard-inner" onclick="flipCard()" class="card-inner relative w-full h-80 sm:h-96 cursor-pointer transform-style-3d select-none">
+                    
+                    <!-- 카드 앞면 -->
+                    <div class="absolute inset-0 backface-hidden bg-white rounded-[2rem] shadow-lg shadow-stone-200/60 border border-stone-200/80 flex flex-col items-center justify-center p-6">
+                        <!-- 좌측 상단 외움 뱃지 -->
+                        <span id="card-mastered-badge" class="hidden absolute top-5 left-5 flex items-center gap-1 text-xs font-bold text-sage bg-sage-light px-3 py-1 rounded-full border border-emerald-200/70">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            암기 완료
+                        </span>
+
+                        <!-- 우측 상단 종류/카테고리 뱃지 -->
+                        <div class="absolute top-5 right-5 flex items-center gap-1.5" id="card-front-badges">
+                            <!-- JS 동적 삽입 -->
+                        </div>
+
+                        <!-- 메인 일본어 텍스트 (한 글자: 큼 / 단어: 자동 크기 조절) -->
+                        <div id="card-front-text" class="font-jp font-bold text-navy text-center px-2 leading-tight break-keep">
+                            あ
+                        </div>
+
+                        <!-- 일본어 발음 듣기 버튼 -->
+                        <button onclick="speakCurrentCard(event)" title="발음 듣기" class="mt-8 w-14 h-14 rounded-full bg-stone-100 hover:bg-coral-light text-navy hover:text-coral flex items-center justify-center transition-all shadow-sm border border-stone-200/60 active:scale-95">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                            </svg>
+                        </button>
+
+                        <p class="absolute bottom-4 text-[11px] text-stone-400 font-medium">카드를 클릭하거나 Space 키로 뒤집기</p>
+                    </div>
+
+                    <!-- 카드 뒷면 -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-[2rem] shadow-lg shadow-stone-200/60 border-2 border-navy/10 flex flex-col items-center justify-between p-6 overflow-hidden">
+                        <!-- 상단: 라벨 + 스피커 -->
+                        <div class="w-full flex justify-between items-center">
+                            <span id="card-back-label" class="text-xs font-bold text-coral bg-coral-light px-2.5 py-1 rounded-full">あ/ア행</span>
+                            <button onclick="speakCurrentCard(event)" title="발음 듣기" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-coral text-navy hover:text-white flex items-center justify-center transition-colors shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- 중앙: 한글 발음 + 로마자 + (단어 모드: 뜻) -->
+                        <div class="text-center my-auto flex flex-col items-center gap-1">
+                            <div id="card-back-kr" class="text-4xl sm:text-5xl font-black text-navy tracking-tight">아</div>
+                            <div id="card-back-ro" class="text-base sm:text-lg font-medium text-stone-400 tracking-wide">a</div>
+                            
+                            <!-- 단어 모드 전용: 뜻 -->
+                            <div id="card-back-meaning-wrapper" class="hidden mt-2 px-4 py-1 bg-stone-100 rounded-full text-sm sm:text-base font-bold text-coral">
+                                스타벅스
+                            </div>
+
+                            <!-- 한 글자 모드 전용: 대응 반대 문자 -->
+                            <div id="card-back-pair-wrapper" class="mt-3 inline-flex items-center gap-2 bg-stone-50 px-4 py-1.5 rounded-full border border-stone-200">
+                                <span id="card-pair-label" class="text-xs font-medium text-stone-500">카타카나</span>
+                                <span id="card-pair-char" class="font-jp text-lg font-bold text-navy">ア</span>
+                            </div>
+                        </div>
+
+                        <!-- 하단: 대표 단어 (한 글자 모드) OR 글자 분해 칩 (단어 모드) -->
+                        <div id="card-back-bottom" class="w-full bg-washi rounded-2xl p-3.5 border border-stone-200/70">
+                            <!-- JS 동적 렌더링 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 조작 버튼 -->
+            <div id="card-controls" class="w-full max-w-lg flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-3">
+                    <button onclick="prevCard()" class="flex-1 py-3.5 px-4 bg-white hover:bg-stone-50 active:scale-[0.98] text-navy font-bold rounded-2xl border border-stone-200 shadow-sm transition-all flex items-center justify-center gap-1.5 text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        이전
+                    </button>
+
+                    <div id="card-counter" class="px-4 py-2 text-sm font-bold text-stone-600 bg-stone-200/60 rounded-xl min-w-[84px] text-center">
+                        1 / 92
+                    </div>
+
+                    <button onclick="nextCard()" class="flex-1 py-3.5 px-4 bg-white hover:bg-stone-50 active:scale-[0.98] text-navy font-bold rounded-2xl border border-stone-200 shadow-sm transition-all flex items-center justify-center gap-1.5 text-sm">
+                        다음
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button id="mastered-btn" onclick="toggleMastered()" class="flex-1 py-3.5 px-4 bg-white hover:bg-sage-light text-navy font-bold rounded-2xl border border-stone-200 shadow-sm transition-all flex items-center justify-center gap-2 text-sm">
+                        <svg class="w-5 h-5 text-stone-400" id="mastered-btn-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span id="mastered-btn-text">외웠어요</span>
+                    </button>
+
+                    <button onclick="shuffleDeck()" class="py-3.5 px-5 bg-white hover:bg-coral-light text-navy hover:text-coral font-bold rounded-2xl border border-stone-200 shadow-sm transition-all flex items-center justify-center gap-1.5 text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        섞기
+                    </button>
+                </div>
+
+                <p class="text-center text-[11px] text-stone-400">
+                    단축키: <kbd class="px-1.5 py-0.5 bg-stone-200/80 rounded text-stone-600 font-semibold">Space</kbd> 뒤집기 · <kbd class="px-1.5 py-0.5 bg-stone-200/80 rounded text-stone-600 font-semibold">←</kbd> <kbd class="px-1.5 py-0.5 bg-stone-200/80 rounded text-stone-600 font-semibold">→</kbd> 이전/다음
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================= 퀴즈 모드 섹션 ========================= -->
+        <section id="quiz-section" class="hidden flex-col items-center gap-5 w-full max-w-lg mx-auto">
+            <!-- 점수판 -->
+            <div class="w-full flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl border border-stone-200/80 shadow-sm">
+                <div class="flex flex-col items-center">
+                    <span class="text-[11px] font-semibold text-stone-400">정답</span>
+                    <span id="quiz-score" class="text-lg font-black text-navy">0</span>
+                </div>
+                <div class="h-6 w-px bg-stone-200"></div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[11px] font-semibold text-stone-400">문제 수</span>
+                    <span id="quiz-total" class="text-lg font-black text-stone-600">0</span>
+                </div>
+                <div class="h-6 w-px bg-stone-200"></div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[11px] font-semibold text-stone-400">연속 정답</span>
+                    <span id="quiz-streak" class="text-lg font-black text-coral">0 🔥</span>
+                </div>
+            </div>
+
+            <!-- 퀴즈 문제 카드 -->
+            <div class="w-full bg-white rounded-[2rem] p-8 text-center shadow-lg shadow-stone-200/60 border border-stone-200/80 relative">
+                <div id="quiz-badges" class="absolute top-5 right-5 flex gap-1.5"></div>
+                <p id="quiz-prompt" class="text-xs font-semibold text-stone-400 mb-3">이 문자의 알맞은 발음은?</p>
+                <div id="quiz-question-text" class="font-jp font-bold text-navy my-4 break-keep">あ</div>
+
+                <button onclick="speakQuizQuestion()" class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-100 hover:bg-coral-light text-navy hover:text-coral text-xs font-bold transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    발음 힌트 듣기
+                </button>
+            </div>
+
+            <!-- 4지선다 보기 -->
+            <div id="quiz-options" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- JS 동적 생성 -->
+            </div>
+
+            <!-- 정답/오답 피드백 박스 -->
+            <div id="quiz-feedback" class="hidden w-full bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span id="quiz-feedback-icon" class="text-2xl">🎉</span>
+                    <div>
+                        <p id="quiz-feedback-title" class="text-sm font-bold text-navy">정답입니다!</p>
+                        <p id="quiz-feedback-desc" class="text-xs text-stone-500 mt-0.5">あ = 아 (a)</p>
+                    </div>
+                </div>
+                <button onclick="nextQuizQuestion()" class="shrink-0 px-4 py-2.5 bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-bold rounded-xl transition-colors">
+                    다음 문제
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-navy text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        알림
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. 데이터 정의 (한 글자 청음 46자 + 브랜드·음식 단어)
+           ========================================================================= */
+
+        const KANA_ROWS = [
+            { id: 'all', label: '전체' },
+            { id: 'a', label: 'あ/ア행' },
+            { id: 'k', label: 'か/カ행' },
+            { id: 's', label: 'さ/サ행' },
+            { id: 't', label: 'た/タ행' },
+            { id: 'n', label: 'な/ナ행' },
+            { id: 'h', label: 'は/ハ행' },
+            { id: 'm', label: 'ま/マ행' },
+            { id: 'y', label: 'や/ヤ행' },
+            { id: 'r', label: 'ら/ラ행' },
+            { id: 'w', label: 'わ/ワ·ん' }
+        ];
+
+        const WORD_CATEGORIES = [
+            { id: 'all', label: '전체 (100)' },
+            { id: 'brand', label: '브랜드 (40)' },
+            { id: 'food_hira', label: '히라가나 음식·음료 (30)' },
+            { id: 'food_kata', label: '카타카나 음식·음료 (30)' }
+        ];
+        // 단어 카드 100개 (브랜드 40 + 히라가나 음식·음료 30 + 카타카나 음식·음료 30)
+        // breakdown: 요음(キャ, しゃ, ぎゅう 등), 장음(ー), 촉음(っ/ッ)이 자연스럽게 분해된 배열
+        const WORD_CARDS = [
+            // --- 브랜드 (카타카나 40개) ---
+            { id: 'w_b01', word: 'スターバックス', kr: '스타벅스', ro: 'sutaabakkusu', meaning: '스타벅스', type: 'katakana', category: 'brand', breakdown: [['ス','스'],['タ','타'],['ー','장음'],['バ','바'],['ッ','받침'],['ク','쿠'],['ス','스']] },
+            { id: 'w_b02', word: 'マクドナルド', kr: '맥도날드', ro: 'makudonarudo', meaning: '맥도날드', type: 'katakana', category: 'brand', breakdown: [['マ','마'],['ク','쿠'],['ド','도'],['ナ','나'],['ル','루'],['ド','도']] },
+            { id: 'w_b03', word: 'ユニクロ', kr: '유니클로', ro: 'yunikuro', meaning: '유니클로', type: 'katakana', category: 'brand', breakdown: [['ユ','유'],['ニ','니'],['ク','쿠'],['ロ','로']] },
+            { id: 'w_b04', word: 'トヨタ', kr: '토요타', ro: 'toyota', meaning: '토요타', type: 'katakana', category: 'brand', breakdown: [['ト','토'],['ヨ','요'],['タ','타']] },
+            { id: 'w_b05', word: 'ソニー', kr: '소니', ro: 'sonii', meaning: '소니', type: 'katakana', category: 'brand', breakdown: [['ソ','소'],['ニ','니'],['ー','장음']] },
+            { id: 'w_b06', word: 'ポケモン', kr: '포켓몬', ro: 'pokemon', meaning: '포켓몬', type: 'katakana', category: 'brand', breakdown: [['ポ','포'],['ケ','케'],['モ','모'],['ン','응']] },
+            { id: 'w_b07', word: 'ニンテンドー', kr: '닌텐도', ro: 'nintendoo', meaning: '닌텐도', type: 'katakana', category: 'brand', breakdown: [['ニ','니'],['ン','응'],['テ','테'],['ン','응'],['ド','도'],['ー','장음']] },
+            { id: 'w_b08', word: 'ホンダ', kr: '혼다', ro: 'honda', meaning: '혼다', type: 'katakana', category: 'brand', breakdown: [['ホ','호'],['ン','응'],['ダ','다']] },
+            { id: 'w_b09', word: 'マツダ', kr: '마쓰다', ro: 'matsuda', meaning: '마쓰다', type: 'katakana', category: 'brand', breakdown: [['マ','마'],['ツ','츠'],['ダ','다']] },
+            { id: 'w_b10', word: 'スバル', kr: '스바루', ro: 'subaru', meaning: '스바루', type: 'katakana', category: 'brand', breakdown: [['ス','스'],['バ','바'],['ル','루']] },
+            { id: 'w_b11', word: 'スズキ', kr: '스즈키', ro: 'suzuki', meaning: '스즈키', type: 'katakana', category: 'brand', breakdown: [['ス','스'],['ズ','즈'],['キ','키']] },
+            { id: 'w_b12', word: 'ヤマハ', kr: '야마하', ro: 'yamaha', meaning: '야마하', type: 'katakana', category: 'brand', breakdown: [['ヤ','야'],['マ','마'],['ハ','하']] },
+            { id: 'w_b13', word: 'カワサキ', kr: '가와사키', ro: 'kawasaki', meaning: '가와사키', type: 'katakana', category: 'brand', breakdown: [['カ','카'],['ワ','와'],['サ','사'],['キ','키']] },
+            { id: 'w_b14', word: 'パナソニック', kr: '파나소닉', ro: 'panasonikku', meaning: '파나소닉', type: 'katakana', category: 'brand', breakdown: [['パ','파'],['ナ','나'],['ソ','소'],['ニ','니'],['ッ','받침'],['ク','쿠']] },
+            { id: 'w_b15', word: 'キヤノン', kr: '캐논', ro: 'kyanon', meaning: '캐논', type: 'katakana', category: 'brand', breakdown: [['キ','키'],['ヤ','야'],['ノ','노'],['ン','응']] },
+            { id: 'w_b16', word: 'ニコン', kr: '니콘', ro: 'nikon', meaning: '니콘', type: 'katakana', category: 'brand', breakdown: [['ニ','니'],['コ','코'],['ン','응']] },
+            { id: 'w_b17', word: 'カシオ', kr: '카시오', ro: 'kashio', meaning: '카시오', type: 'katakana', category: 'brand', breakdown: [['カ','카'],['シ','시'],['オ','오']] },
+            { id: 'w_b18', word: 'セイコー', kr: '세이코', ro: 'seikoo', meaning: '세이코', type: 'katakana', category: 'brand', breakdown: [['セ','세'],['イ','이'],['コ','코'],['ー','장음']] },
+            { id: 'w_b19', word: 'アシックス', kr: '아식스', ro: 'ashikkusu', meaning: '아식스', type: 'katakana', category: 'brand', breakdown: [['ア','아'],['シ','시'],['ッ','받침'],['ク','쿠'],['ス','스']] },
+            { id: 'w_b20', word: 'ミズノ', kr: '미즈노', ro: 'mizuno', meaning: '미즈노', type: 'katakana', category: 'brand', breakdown: [['ミ','미'],['ズ','즈'],['ノ','노']] },
+            { id: 'w_b21', word: 'サンリオ', kr: '산리오', ro: 'sanrio', meaning: '산리오', type: 'katakana', category: 'brand', breakdown: [['サ','사'],['ン','응'],['リ','리'],['オ','오']] },
+            { id: 'w_b22', word: 'バンダイ', kr: '반다이', ro: 'bandai', meaning: '반다이', type: 'katakana', category: 'brand', breakdown: [['バ','바'],['ン','응'],['ダ','다'],['イ','이']] },
+            { id: 'w_b23', word: 'カプコン', kr: '캡콤', ro: 'kapukon', meaning: '캡콤', type: 'katakana', category: 'brand', breakdown: [['カ','카'],['プ','푸'],['コ','코'],['ン','응']] },
+            { id: 'w_b24', word: 'セガ', kr: '세가', ro: 'sega', meaning: '세가', type: 'katakana', category: 'brand', breakdown: [['セ','세'],['ガ','가']] },
+            { id: 'w_b25', word: 'コナミ', kr: '코나미', ro: 'konami', meaning: '코나미', type: 'katakana', category: 'brand', breakdown: [['コ','코'],['ナ','나'],['ミ','미']] },
+            { id: 'w_b26', word: 'ファミリーマート', kr: '패밀리마트', ro: 'famiriimaato', meaning: '패밀리마트', type: 'katakana', category: 'brand', breakdown: [['ファ','파'],['ミ','미'],['リ','리'],['ー','장음'],['マ','마'],['ー','장음'],['ト','토']] },
+            { id: 'w_b27', word: 'セブンイレブン', kr: '세븐일레븐', ro: 'sebun irebun', meaning: '세븐일레븐', type: 'katakana', category: 'brand', breakdown: [['セ','세'],['ブ','부'],['ン','응'],['イ','이'],['レ','레'],['ブ','부'],['ン','응']] },
+            { id: 'w_b28', word: 'ローソン', kr: '로손', ro: 'rooson', meaning: '로손', type: 'katakana', category: 'brand', breakdown: [['ロ','로'],['ー','장음'],['ソ','소'],['ン','응']] },
+            { id: 'w_b29', word: 'ドンキホーテ', kr: '돈키호테', ro: 'donkihootee', meaning: '돈키호테', type: 'katakana', category: 'brand', breakdown: [['ド','도'],['ン','응'],['キ','키'],['ホ','호'],['ー','장음'],['テ','테']] },
+            { id: 'w_b30', word: 'ダイソー', kr: '다이소', ro: 'daisoo', meaning: '다이소', type: 'katakana', category: 'brand', breakdown: [['ダ','다'],['イ','이'],['ソ','소'],['ー','장음']] },
+            { id: 'w_b31', word: 'コンバース', kr: '컨버스', ro: 'konbaasu', meaning: '컨버스', type: 'katakana', category: 'brand', breakdown: [['コ','코'],['ン','응'],['バ','바'],['ー','장음'],['ス','스']] },
+            { id: 'w_b32', word: 'ナイキ', kr: '나이키', ro: 'naiki', meaning: '나이키', type: 'katakana', category: 'brand', breakdown: [['ナ','나'],['イ','이'],['キ','키']] },
+            { id: 'w_b33', word: 'アディダス', kr: '아디다스', ro: 'adidasu', meaning: '아디다스', type: 'katakana', category: 'brand', breakdown: [['ア','아'],['ディ','디'],['ダ','다'],['ス','스']] },
+            { id: 'w_b34', word: 'アップル', kr: '애플', ro: 'appuru', meaning: '애플', type: 'katakana', category: 'brand', breakdown: [['ア','아'],['ッ','받침'],['プ','푸'],['ル','루']] },
+            { id: 'w_b35', word: 'グーグル', kr: '구글', ro: 'guuguru', meaning: '구글', type: 'katakana', category: 'brand', breakdown: [['グ','구'],['ー','장음'],['グ','구'],['ル','루']] },
+            { id: 'w_b36', word: 'アマゾン', kr: '아마존', ro: 'amazon', meaning: '아마존', type: 'katakana', category: 'brand', breakdown: [['ア','아'],['マ','마'],['ゾ','조'],['ン','응']] },
+            { id: 'w_b37', word: 'ネットフリックス', kr: '넷플릭스', ro: 'nettofurikkusu', meaning: '넷플릭스', type: 'katakana', category: 'brand', breakdown: [['ネ','네'],['ッ','받침'],['ト','토'],['フ','후'],['リ','리'],['ッ','받침'],['ク','쿠'],['ス','스']] },
+            { id: 'w_b38', word: 'コカコーラ', kr: '코카콜라', ro: 'kokakoora', meaning: '코카콜라', type: 'katakana', category: 'brand', breakdown: [['コ','코'],['カ','카'],['コ','코'],['ー','장음'],['ラ','라']] },
+            { id: 'w_b39', word: 'ケンタッキー', kr: '켄터키', ro: 'kentakkii', meaning: '켄터키 / KFC', type: 'katakana', category: 'brand', breakdown: [['ケ','케'],['ン','응'],['タ','타'],['ッ','받침'],['キ','키'],['ー','장음']] },
+            { id: 'w_b40', word: 'イケア', kr: '이케아', ro: 'ikea', meaning: '이케아', type: 'katakana', category: 'brand', breakdown: [['イ','이'],['ケ','케'],['ア','아']] },
+
+            // --- 히라가나 음식·음료 (30개) ---
+            { id: 'w_fh01', word: 'すし', kr: '스시', ro: 'sushi', meaning: '스시 / 초밥', type: 'hiragana', category: 'food_hira', breakdown: [['す','스'],['し','시']] },
+            { id: 'w_fh02', word: 'うどん', kr: '우동', ro: 'udon', meaning: '우동', type: 'hiragana', category: 'food_hira', breakdown: [['う','우'],['ど','도'],['ん','응']] },
+            { id: 'w_fh03', word: 'そば', kr: '소바', ro: 'soba', meaning: '소바 (메밀국수)', type: 'hiragana', category: 'food_hira', breakdown: [['そ','소'],['ば','바']] },
+            { id: 'w_fh04', word: 'みそしる', kr: '미소시루', ro: 'misoshiru', meaning: '된장국', type: 'hiragana', category: 'food_hira', breakdown: [['み','미'],['そ','소'],['し','시'],['る','루']] },
+            { id: 'w_fh05', word: 'おにぎり', kr: '오니기리', ro: 'onigiri', meaning: '주먹밥', type: 'hiragana', category: 'food_hira', breakdown: [['お','오'],['に','니'],['ぎ','기'],['り','리']] },
+            { id: 'w_fh06', word: 'てんぷら', kr: '덴푸라', ro: 'tenpura', meaning: '튀김', type: 'hiragana', category: 'food_hira', breakdown: [['て','테'],['ん','응'],['ぷ','푸'],['ら','라']] },
+            { id: 'w_fh07', word: 'やきとり', kr: '야키토리', ro: 'yakitori', meaning: '닭꼬치', type: 'hiragana', category: 'food_hira', breakdown: [['や','야'],['き','키'],['と','토'],['り','리']] },
+            { id: 'w_fh08', word: 'たこやき', kr: '타코야키', ro: 'takoyaki', meaning: '타코야키 (문어빵)', type: 'hiragana', category: 'food_hira', breakdown: [['た','타'],['こ','코'],['や','야'],['き','키']] },
+            { id: 'w_fh09', word: 'おこのみやき', kr: '오코노미야키', ro: 'okonomiyaki', meaning: '오코노미야키', type: 'hiragana', category: 'food_hira', breakdown: [['お','오'],['こ','코'],['の','노'],['み','미'],['や','야'],['き','키']] },
+            { id: 'w_fh10', word: 'どんぶり', kr: '돈부리', ro: 'donburi', meaning: '덮밥', type: 'hiragana', category: 'food_hira', breakdown: [['ど','도'],['ん','응'],['ぶ','부'],['り','리']] },
+            { id: 'w_fh11', word: 'かつどん', kr: '카츠동', ro: 'katsudon', meaning: '돈가스 덮밥', type: 'hiragana', category: 'food_hira', breakdown: [['か','카'],['つ','츠'],['ど','도'],['ん','응']] },
+            { id: 'w_fh12', word: 'ぎゅうどん', kr: '규동', ro: 'gyuudon', meaning: '소고기 덮밥', type: 'hiragana', category: 'food_hira', breakdown: [['ぎゅ','규'],['う','우'],['ど','도'],['ん','응']] },
+            { id: 'w_fh13', word: 'おやこどん', kr: '오야코동', ro: 'oyakodon', meaning: '닭고기 달걀 덮밥', type: 'hiragana', category: 'food_hira', breakdown: [['お','오'],['や','야'],['こ','코'],['ど','도'],['ん','응']] },
+            { id: 'w_fh14', word: 'すきやき', kr: '스키야키', ro: 'sukiyaki', meaning: '스키야키', type: 'hiragana', category: 'food_hira', breakdown: [['す','스'],['き','키'],['や','야'],['き','키']] },
+            { id: 'w_fh15', word: 'しゃぶしゃぶ', kr: '샤부샤부', ro: 'shabushabu', meaning: '샤부샤부', type: 'hiragana', category: 'food_hira', breakdown: [['しゃ','샤'],['ぶ','부'],['しゃ','샤'],['ぶ','부']] },
+            { id: 'w_fh16', word: 'なべ', kr: '나베', ro: 'nabe', meaning: '전골', type: 'hiragana', category: 'food_hira', breakdown: [['な','나'],['べ','베']] },
+            { id: 'w_fh17', word: 'おでん', kr: '오뎅', ro: 'oden', meaning: '오뎅 (어묵탕)', type: 'hiragana', category: 'food_hira', breakdown: [['お','오'],['で','데'],['ん','응']] },
+            { id: 'w_fh18', word: 'ぎょうざ', kr: '교자', ro: 'gyouza', meaning: '만두', type: 'hiragana', category: 'food_hira', breakdown: [['ぎょ','교'],['う','우'],['ざ','자']] },
+            { id: 'w_fh19', word: 'やきそば', kr: '야키소바', ro: 'yakisoba', meaning: '야키소바 (볶음국수)', type: 'hiragana', category: 'food_hira', breakdown: [['や','야'],['き','키'],['そ','소'],['ば','바']] },
+            { id: 'w_fh20', word: 'さしみ', kr: '사시미', ro: 'sashimi', meaning: '회', type: 'hiragana', category: 'food_hira', breakdown: [['さ','사'],['し','시'],['み','미']] },
+            { id: 'w_fh21', word: 'うなぎ', kr: '우나기', ro: 'unagi', meaning: '장어', type: 'hiragana', category: 'food_hira', breakdown: [['う','우'],['な','나'],['ぎ','기']] },
+            { id: 'w_fh22', word: 'わさび', kr: '와사비', ro: 'wasabi', meaning: '와사비 (고추냉이)', type: 'hiragana', category: 'food_hira', breakdown: [['わ','와'],['さ','사'],['び','비']] },
+            { id: 'w_fh23', word: 'しょうゆ', kr: '쇼유', ro: 'shouyu', meaning: '간장', type: 'hiragana', category: 'food_hira', breakdown: [['しょ','쇼'],['う','우'],['ゆ','유']] },
+            { id: 'w_fh24', word: 'みそ', kr: '미소', ro: 'miso', meaning: '된장', type: 'hiragana', category: 'food_hira', breakdown: [['み','미'],['そ','소']] },
+            { id: 'w_fh25', word: 'ごはん', kr: '고항', ro: 'gohan', meaning: '밥', type: 'hiragana', category: 'food_hira', breakdown: [['ご','고'],['は','하'],['ん','응']] },
+            { id: 'w_fh26', word: 'たまご', kr: '타마고', ro: 'tamago', meaning: '달걀', type: 'hiragana', category: 'food_hira', breakdown: [['た','타'],['ま','마'],['ご','고']] },
+            { id: 'w_fh27', word: 'りんご', kr: '링고', ro: 'ringo', meaning: '사과', type: 'hiragana', category: 'food_hira', breakdown: [['り','리'],['ん','응'],['ご','고']] },
+            { id: 'w_fh28', word: 'いちご', kr: '이치고', ro: 'ichigo', meaning: '딸기', type: 'hiragana', category: 'food_hira', breakdown: [['い','이'],['ち','치'],['ご','고']] },
+            { id: 'w_fh29', word: 'おちゃ', kr: '오차', ro: 'ocha', meaning: '차', type: 'hiragana', category: 'food_hira', breakdown: [['お','오'],['ちゃ','차']] },
+            { id: 'w_fh30', word: 'みず', kr: '미즈', ro: 'mizu', meaning: '물', type: 'hiragana', category: 'food_hira', breakdown: [['み','미'],['ず','즈']] },
+
+            // --- 카타카나 음식·음료 (30개) ---
+            { id: 'w_fk01', word: 'ラーメン', kr: '라멘', ro: 'raamen', meaning: '라멘', type: 'katakana', category: 'food_kata', breakdown: [['ラ','라'],['ー','장음'],['メ','메'],['ン','응']] },
+            { id: 'w_fk02', word: 'カレー', kr: '카레', ro: 'karee', meaning: '카레', type: 'katakana', category: 'food_kata', breakdown: [['カ','카'],['レ','레'],['ー','장음']] },
+            { id: 'w_fk03', word: 'コーヒー', kr: '커피', ro: 'koohii', meaning: '커피', type: 'katakana', category: 'food_kata', breakdown: [['コ','코'],['ー','장음'],['ヒ','히'],['ー','장음']] },
+            { id: 'w_fk04', word: 'ビール', kr: '비루', ro: 'biiru', meaning: '맥주', type: 'katakana', category: 'food_kata', breakdown: [['ビ','비'],['ー','장음'],['ル','루']] },
+            { id: 'w_fk05', word: 'パン', kr: '팡', ro: 'pan', meaning: '빵', type: 'katakana', category: 'food_kata', breakdown: [['パ','파'],['ン','응']] },
+            { id: 'w_fk06', word: 'ケーキ', kr: '케키', ro: 'keeki', meaning: '케이크', type: 'katakana', category: 'food_kata', breakdown: [['ケ','케'],['ー','장음'],['キ','키']] },
+            { id: 'w_fk07', word: 'サンドイッチ', kr: '산도잇치', ro: 'sandoitchi', meaning: '샌드위치', type: 'katakana', category: 'food_kata', breakdown: [['サ','사'],['ン','응'],['ド','도'],['イ','이'],['ッ','받침'],['チ','치']] },
+            { id: 'w_fk08', word: 'ハンバーガー', kr: '함바가', ro: 'hanbaagaa', meaning: '햄버거', type: 'katakana', category: 'food_kata', breakdown: [['ハ','하'],['ン','응'],['バ','바'],['ー','장음'],['ガ','가'],['ー','장음']] },
+            { id: 'w_fk09', word: 'ポテト', kr: '포테토', ro: 'poteto', meaning: '감자튀김', type: 'katakana', category: 'food_kata', breakdown: [['ポ','포'],['テ','테'],['ト','토']] },
+            { id: 'w_fk10', word: 'ピザ', kr: '피자', ro: 'piza', meaning: '피자', type: 'katakana', category: 'food_kata', breakdown: [['ピ','피'],['ザ','자']] },
+            { id: 'w_fk11', word: 'パスタ', kr: '파스타', ro: 'pasuta', meaning: '파스타', type: 'katakana', category: 'food_kata', breakdown: [['パ','파'],['ス','스'],['タ','타']] },
+            { id: 'w_fk12', word: 'ステーキ', kr: '스테키', ro: 'suteeki', meaning: '스테이크', type: 'katakana', category: 'food_kata', breakdown: [['ス','스'],['テ','테'],['ー','장음'],['キ','키']] },
+            { id: 'w_fk13', word: 'サラダ', kr: '사라다', ro: 'sarada', meaning: '샐러드', type: 'katakana', category: 'food_kata', breakdown: [['サ','사'],['ラ','라'],['ダ','다']] },
+            { id: 'w_fk14', word: 'スープ', kr: '수프', ro: 'suupu', meaning: '수프', type: 'katakana', category: 'food_kata', breakdown: [['ス','스'],['ー','장음'],['プ','푸']] },
+            { id: 'w_fk15', word: 'オムライス', kr: '오무라이스', ro: 'omuraisu', meaning: '오므라이스', type: 'katakana', category: 'food_kata', breakdown: [['オ','오'],['ム','무'],['ラ','라'],['イ','이'],['ス','스']] },
+            { id: 'w_fk16', word: 'ハンバーグ', kr: '함바구', ro: 'hanbaagu', meaning: '함박스테이크', type: 'katakana', category: 'food_kata', breakdown: [['ハ','하'],['ン','응'],['バ','바'],['ー','장음'],['グ','구']] },
+            { id: 'w_fk17', word: 'トンカツ', kr: '톤카츠', ro: 'tonkatsu', meaning: '돈가스', type: 'katakana', category: 'food_kata', breakdown: [['ト','토'],['ン','응'],['カ','카'],['ツ','츠']] },
+            { id: 'w_fk18', word: 'コロッケ', kr: '코롯케', ro: 'korokke', meaning: '고로케', type: 'katakana', category: 'food_kata', breakdown: [['コ','코'],['ロ','로'],['ッ','받침'],['ケ','케']] },
+            { id: 'w_fk19', word: 'アイス', kr: '아이스', ro: 'aisu', meaning: '아이스크림', type: 'katakana', category: 'food_kata', breakdown: [['ア','아'],['イ','이'],['ス','스']] },
+            { id: 'w_fk20', word: 'チョコレート', kr: '초코레토', ro: 'chokoreeto', meaning: '초콜릿', type: 'katakana', category: 'food_kata', breakdown: [['チョ','초'],['コ','코'],['レ','레'],['ー','장음'],['ト','토']] },
+            { id: 'w_fk21', word: 'クッキー', kr: '쿡키', ro: 'kukkii', meaning: '쿠키', type: 'katakana', category: 'food_kata', breakdown: [['ク','쿠'],['ッ','받침'],['キ','키'],['ー','장음']] },
+            { id: 'w_fk22', word: 'ドーナツ', kr: '도나츠', ro: 'doonatsu', meaning: '도넛', type: 'katakana', category: 'food_kata', breakdown: [['ド','도'],['ー','장음'],['ナ','나'],['ツ','츠']] },
+            { id: 'w_fk23', word: 'プリン', kr: '푸링', ro: 'purin', meaning: '푸딩', type: 'katakana', category: 'food_kata', breakdown: [['プ','푸'],['リ','리'],['ン','응']] },
+            { id: 'w_fk24', word: 'ジュース', kr: '주스', ro: 'juusu', meaning: '주스', type: 'katakana', category: 'food_kata', breakdown: [['ジュ','주'],['ー','장음'],['ス','스']] },
+            { id: 'w_fk25', word: 'コーラ', kr: '코라', ro: 'koora', meaning: '콜라', type: 'katakana', category: 'food_kata', breakdown: [['コ','코'],['ー','장음'],['ラ','라']] },
+            { id: 'w_fk26', word: 'ワイン', kr: '와잉', ro: 'wain', meaning: '와인', type: 'katakana', category: 'food_kata', breakdown: [['ワ','와'],['イ','이'],['ン','응']] },
+            { id: 'w_fk27', word: 'ウイスキー', kr: '위스키', ro: 'uisukii', meaning: '위스키', type: 'katakana', category: 'food_kata', breakdown: [['ウ','우'],['イ','이'],['ス','스'],['キ','키'],['ー','장음']] },
+            { id: 'w_fk28', word: 'チーズ', kr: '치즈', ro: 'chiizu', meaning: '치즈', type: 'katakana', category: 'food_kata', breakdown: [['チ','치'],['ー','장음'],['ズ','즈']] },
+            { id: 'w_fk29', word: 'バター', kr: '바타', ro: 'bataa', meaning: '버터', type: 'katakana', category: 'food_kata', breakdown: [['バ','바'],['タ','타'],['ー','장음']] },
+            { id: 'w_fk30', word: 'ミルク', kr: '미루쿠', ro: 'miruku', meaning: '우유', type: 'katakana', category: 'food_kata', breakdown: [['ミ','미'],['ル','루'],['ク','쿠']] }
+        ];
+
+        // 청음 46자 원본 데이터 (히라가나 + 카타카나 + 대표 단어)
+        const RAW_KANA_DATA = [
+            // あ행
+            { h: 'あ', k: 'ア', kr: '아', ro: 'a', row: 'a', exH: 'あめ', meanH: '비 / 사탕', exK: 'アイス', meanK: '아이스크림' },
+            { h: 'い', k: 'イ', kr: '이', ro: 'i', row: 'a', exH: 'いぬ', meanH: '강아지', exK: 'イヌ', meanK: '개' },
+            { h: 'う', k: 'ウ', kr: '우', ro: 'u', row: 'a', exH: 'うみ', meanH: '바다', exK: 'ウサギ', meanK: '토끼' },
+            { h: 'え', k: 'エ', kr: '에', ro: 'e', row: 'a', exH: 'えき', meanH: '역', exK: 'エアコン', meanK: '에어컨' },
+            { h: 'お', k: 'オ', kr: '오', ro: 'o', row: 'a', exH: 'おちゃ', meanH: '차', exK: 'オレンジ', meanK: '오렌지' },
+            // か행
+            { h: 'か', k: 'カ', kr: '카', ro: 'ka', row: 'k', exH: 'かさ', meanH: '우산', exK: 'カメラ', meanK: '카메라' },
+            { h: 'き', k: 'キ', kr: '키', ro: 'ki', row: 'k', exH: 'き', meanH: '나무', exK: 'キー', meanK: '열쇠' },
+            { h: 'く', k: 'ク', kr: '쿠', ro: 'ku', row: 'k', exH: 'くつ', meanH: '신발', exK: 'クラス', meanK: '클래스' },
+            { h: 'け', k: 'ケ', kr: '케', ro: 'ke', row: 'k', exH: 'けむり', meanH: '연기', exK: 'ケーキ', meanK: '케이크' },
+            { h: 'こ', k: 'コ', kr: '코', ro: 'ko', row: 'k', exH: 'こえ', meanH: '목소리', exK: 'コーヒー', meanK: '커피' },
+            // さ행
+            { h: 'さ', k: 'サ', kr: '사', ro: 'sa', row: 's', exH: 'さくら', meanH: '벚꽃', exK: 'サラダ', meanK: '샐러드' },
+            { h: 'し', k: 'シ', kr: '시', ro: 'shi', row: 's', exH: 'しお', meanH: '소금', exK: 'シャツ', meanK: '셔츠' },
+            { h: 'す', k: 'ス', kr: '스', ro: 'su', row: 's', exH: 'すし', meanH: '스시', exK: 'スマホ', meanK: '스마트폰' },
+            { h: 'せ', k: 'セ', kr: '세', ro: 'se', row: 's', exH: 'せかい', meanH: '세계', exK: 'セーター', meanK: '스웨터' },
+            { h: 'そ', k: 'ソ', kr: '소', ro: 'so', row: 's', exH: 'そら', meanH: '하늘', exK: 'ソファ', meanK: '소파' },
+            // た행
+            { h: 'た', k: 'タ', kr: '타', ro: 'ta', row: 't', exH: 'たまご', meanH: '달걀', exK: 'タクシー', meanK: '택시' },
+            { h: 'ち', k: 'チ', kr: '치', ro: 'chi', row: 't', exH: 'ちず', meanH: '지도', exK: 'チーズ', meanK: '치즈' },
+            { h: 'つ', k: 'ツ', kr: '츠', ro: 'tsu', row: 't', exH: 'つき', meanH: '달', exK: 'ツアー', meanK: '투어' },
+            { h: 'て', k: 'テ', kr: '테', ro: 'te', row: 't', exH: 'てがみ', meanH: '편지', exK: 'テレビ', meanK: 'TV' },
+            { h: 'と', k: 'ト', kr: '토', ro: 'to', row: 't', exH: 'とけい', meanH: '시계', exK: 'トマト', meanK: '토마토' },
+            // な행
+            { h: 'な', k: 'ナ', kr: '나', ro: 'na', row: 'n', exH: 'なつ', meanH: '여름', exK: 'ナイフ', meanK: '나이프' },
+            { h: 'に', k: 'ニ', kr: '니', ro: 'ni', row: 'n', exH: 'にく', meanH: '고기', exK: 'ニュース', meanK: '뉴스' },
+            { h: 'ぬ', k: 'ヌ', kr: '누', ro: 'nu', row: 'n', exH: 'ぬの', meanH: '천', exK: 'ヌードル', meanK: '누들' },
+            { h: 'ね', k: 'ネ', kr: '네', ro: 'ne', row: 'n', exH: 'ねこ', meanH: '고양이', exK: 'ネット', meanK: '인터넷' },
+            { h: 'の', k: 'ノ', kr: '노', ro: 'no', row: 'n', exH: 'のり', meanH: '김', exK: 'ノート', meanK: '노트' },
+            // は행
+            { h: 'は', k: 'ハ', kr: '하', ro: 'ha', row: 'h', exH: 'はな', meanH: '꽃 / 코', exK: 'ハム', meanK: '햄' },
+            { h: 'ひ', k: 'ヒ', kr: '히', ro: 'hi', row: 'h', exH: 'ひる', meanH: '낮', exK: 'ヒント', meanK: '힌트' },
+            { h: 'ふ', k: 'フ', kr: '후', ro: 'fu', row: 'h', exH: 'ふゆ', meanH: '겨울', exK: 'フルーツ', meanK: '과일' },
+            { h: 'へ', k: 'ヘ', kr: '헤', ro: 'he', row: 'h', exH: 'へや', meanH: '방', exK: 'ヘルプ', meanK: '도움' },
+            { h: 'ほ', k: 'ホ', kr: '호', ro: 'ho', row: 'h', exH: 'ほし', meanH: '별', exK: 'ホテル', meanK: '호텔' },
+            // ま행
+            { h: 'ま', k: 'マ', kr: '마', ro: 'ma', row: 'm', exH: 'まど', meanH: '창문', exK: 'マスク', meanK: '마스크' },
+            { h: 'み', k: 'ミ', kr: '미', ro: 'mi', row: 'm', exH: 'みず', meanH: '물', exK: 'ミルク', meanK: '우유' },
+            { h: 'む', k: 'ム', kr: '무', ro: 'mu', row: 'm', exH: 'むし', meanH: '벌레', exK: 'ムード', meanK: '무드' },
+            { h: 'め', k: 'メ', kr: '메', ro: 'me', row: 'm', exH: 'め', meanH: '눈', exK: 'メモ', meanK: '메모' },
+            { h: 'も', k: 'モ', kr: '모', ro: 'mo', row: 'm', exH: 'もり', meanH: '숲', exK: 'モデル', meanK: '모델' },
+            // や행
+            { h: 'や', k: 'ヤ', kr: '야', ro: 'ya', row: 'y', exH: 'やま', meanH: '산', exK: 'ヤシ', meanK: '야자수' },
+            { h: 'ゆ', k: 'ユ', kr: '유', ro: 'yu', row: 'y', exH: 'ゆき', meanH: '눈', exK: 'ユニーク', meanK: '유니크' },
+            { h: 'よ', k: 'ヨ', kr: '요', ro: 'yo', row: 'y', exH: 'よる', meanH: '밤', exK: 'ヨット', meanK: '요트' },
+            // ら행
+            { h: 'ら', k: 'ラ', kr: '라', ro: 'ra', row: 'r', exH: 'らいねん', meanH: '내년', exK: 'ラーメン', meanK: '라멘' },
+            { h: 'り', k: 'リ', kr: '리', ro: 'ri', row: 'r', exH: 'りんご', meanH: '사과', exK: 'リボン', meanK: '리본' },
+            { h: 'る', k: 'ル', kr: '루', ro: 'ru', row: 'r', exH: 'るす', meanH: '부재', exK: 'ルール', meanK: '규칙' },
+            { h: 'れ', k: 'レ', kr: '레', ro: 're', row: 'r', exH: 'れきし', meanH: '역사', exK: 'レモン', meanK: '레몬' },
+            { h: 'ろ', k: 'ロ', kr: '로', ro: 'ro', row: 'r', exH: 'ろく', meanH: '6', exK: 'ロボット', meanK: '로봇' },
+            // わ행 & ん
+            { h: 'わ', k: 'ワ', kr: '와', ro: 'wa', row: 'w', exH: 'わたし', meanH: '나', exK: 'ワイン', meanK: '와인' },
+            { h: 'を', k: 'ヲ', kr: '오(wo)', ro: 'wo', row: 'w', exH: 'ほんを', meanH: '책을(조사)', exK: 'ヲタク', meanK: '오타쿠' },
+            { h: 'ん', k: 'ン', kr: '응(n)', ro: 'n', row: 'w', exH: 'にほん', meanH: '일본', exK: 'パン', meanK: '빵' }
+        ];
+
+        // 한 글자 카드 92개 생성
+        const CHAR_CARDS = [];
+        RAW_KANA_DATA.forEach(item => {
+            CHAR_CARDS.push({
+                id: `char_h_${item.ro}`,
+                type: 'hiragana',
+                typeName: '히라가나',
+                pairName: '카타카나',
+                char: item.h,
+                pairChar: item.k,
+                kr: item.kr,
+                ro: item.ro,
+                row: item.row,
+                exampleWord: item.exH,
+                exampleMeaning: item.meanH
+            });
+            CHAR_CARDS.push({
+                id: `char_k_${item.ro}`,
+                type: 'katakana',
+                typeName: '카타카나',
+                pairName: '히라가나',
+                char: item.k,
+                pairChar: item.h,
+                kr: item.kr,
+                ro: item.ro,
+                row: item.row,
+                exampleWord: item.exK,
+                exampleMeaning: item.meanK
+            });
+        });
+
+        // 단어 글자 분해용 한글 발음 매핑 테이블 (청음, 탁음, 반탁음, 요음, 소문자, 촉음, 장음 포함)
+        const CHAR_READING_MAP = {
+            // 히라가나 청음
+            'あ':'아','い':'이','う':'우','え':'에','お':'오',
+            'か':'카','き':'키','く':'쿠','け':'케','こ':'코',
+            'さ':'사','し':'시','す':'스','せ':'세','そ':'소',
+            'た':'타','ち':'치','つ':'츠','て':'테','と':'토',
+            'な':'나','に':'니','ぬ':'누','ね':'네','の':'노',
+            'は':'하','ひ':'히','ふ':'후','へ':'헤','ほ':'호',
+            'ま':'마','み':'미','む':'무','め':'메','も':'모',
+            'や':'야','ゆ':'유','よ':'요',
+            'ら':'라','り':'리','る':'루','れ':'레','ろ':'로',
+            'わ':'와','を':'오','ん':'응',
+            // 히라가나 탁음/반탁음
+            'が':'가','ぎ':'기','ぐ':'구','げ':'게','ご':'고',
+            'ざ':'자','じ':'지','ず':'즈','ぜ':'제','ぞ':'조',
+            'だ':'다','ぢ':'지','づ':'즈','で':'데','ど':'도',
+            'ば':'바','び':'비','ぶ':'부','べ':'베','ぼ':'보',
+            'ぱ':'파','ぴ':'피','ぷ':'푸','ぺ':'페','ぽ':'포',
+            // 히라가나 소문자/촉음
+            'ゃ':'야','ゅ':'유','ょ':'요','っ':'받침',
+            // 카타카나 청음
+            'ア':'아','イ':'이','ウ':'우','エ':'에','オ':'오',
+            'カ':'카','キ':'키','ク':'쿠','ケ':'케','コ':'코',
+            'サ':'사','シ':'시','ス':'스','セ':'세','ソ':'소',
+            'タ':'타','チ':'치','ツ':'츠','テ':'테','ト':'토',
+            'ナ':'나','ニ':'니','ヌ':'누','ネ':'네','ノ':'노',
+            'ハ':'하','ヒ':'히','フ':'후','ヘ':'헤','ホ':'호',
+            'マ':'마','ミ':'미','ム':'무','メ':'메','モ':'모',
+            'ヤ':'야','ユ':'유','ヨ':'요',
+            'ラ':'라','リ':'리','ル':'루','レ':'레','ロ':'로',
+            'ワ':'와','ヲ':'오','ン':'응',
+            // 카타카나 탁음/반탁음
+            'ガ':'가','ギ':'기','グ':'구','ゲ':'게','ゴ':'고',
+            'ザ':'자','ジ':'지','ズ':'즈','ゼ':'제','ゾ':'조',
+            'ダ':'다','ヂ':'지','ヅ':'즈','デ':'데','ド':'도',
+            'バ':'바','ビ':'비','ブ':'부','ベ':'베','ボ':'보',
+            'パ':'파','ピ':'피','プ':'푸','ペ':'페','ポ':'포',
+            // 카타카나 소문자/촉음/장음
+            'ァ':'아','ィ':'이','ゥ':'우','ェ':'에','ォ':'오',
+            'ャ':'야','ュ':'유','ョ':'요','ッ':'받침','ー':'장음'
+        };
+
+        /* =========================================================================
+           2. 앱 상태 관리
+           ========================================================================= */
+        const STORAGE_KEY = 'kana_master_v2_mastered';
+        let state = {
+            appMode: 'char',        // 'char' | 'word' | 'quiz'
+            quizSource: 'char',     // 퀴즈 모드에서 'char' | 'word'
+            scriptFilter: 'all',    // 'all' | 'hiragana' | 'katakana'
+            rowFilter: 'all',       // 한 글자 행 필터
+            categoryFilter: 'all',  // 단어 카테고리 필터 ('all' | 'brand' | 'food')
+            unknownOnly: false,
+            masteredIds: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+            deck: [],
+            currentIndex: 0,
+            isFlipped: false,
+            // 퀴즈 상태
+            quizCurrentCard: null,
+            quizAnswered: false,
+            quizScore: 0,
+            quizTotal: 0,
+            quizStreak: 0
+        };
+
+        function init() {
+            setupEventListeners();
+            renderSubFilters();
+            updateDeck();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('unknown-only-toggle').addEventListener('change', (e) => {
+                state.unknownOnly = e.target.checked;
+                updateDeck();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (state.appMode === 'quiz' || state.deck.length === 0) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    flipCard();
+                } else if (e.code === 'ArrowRight') {
+                    nextCard();
+                } else if (e.code === 'ArrowLeft') {
+                    prevCard();
+                }
+            });
+        }
+
+        // 현재 활성화된 카드 종류 반환 ('char' 또는 'word')
+        function getActiveContentMode() {
+            return state.appMode === 'quiz' ? state.quizSource : state.appMode;
+        }
+
+        /* =========================================================================
+           3. 모드 및 필터 제어
+           ========================================================================= */
+        function switchAppMode(mode) {
+            state.appMode = mode;
+
+            // 상단 탭 스타일 갱신
+            ['char', 'word', 'quiz'].forEach(m => {
+                const btn = document.getElementById(`tab-${m}`);
+                if (m === mode) {
+                    btn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-navy shadow-sm';
+                } else {
+                    btn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-stone-600 hover:text-navy';
+                }
+            });
+
+            const flashcardSec = document.getElementById('flashcard-section');
+            const quizSec = document.getElementById('quiz-section');
+            const quizSrcWrapper = document.getElementById('quiz-source-wrapper');
+            const unknownWrapper = document.getElementById('unknown-toggle-wrapper');
+            const progressWrapper = document.getElementById('progress-wrapper');
+
+            if (mode === 'quiz') {
+                flashcardSec.classList.add('hidden');
+                quizSec.classList.remove('hidden');
+                quizSec.classList.add('flex');
+                quizSrcWrapper.classList.remove('hidden');
+                unknownWrapper.classList.add('hidden');
+                progressWrapper.classList.add('hidden');
+                renderSubFilters();
+                nextQuizQuestion();
+            } else {
+                // 한 글자 / 단어 모드 전환 시 퀴즈 대상도 맞춰줌
+                state.quizSource = mode;
+                updateQuizSourceButtons();
+                flashcardSec.classList.remove('hidden');
+                quizSec.classList.add('hidden');
+                quizSec.classList.remove('flex');
+                quizSrcWrapper.classList.add('hidden');
+                unknownWrapper.classList.remove('hidden');
+                progressWrapper.classList.remove('hidden');
+                renderSubFilters();
+                updateDeck();
+            }
+        }
+
+        function setQuizSource(src) {
+            state.quizSource = src;
+            updateQuizSourceButtons();
+            renderSubFilters();
+            nextQuizQuestion();
+        }
+
+        function updateQuizSourceButtons() {
+            document.querySelectorAll('.quiz-src-btn').forEach(btn => {
+                if (btn.dataset.source === state.quizSource) {
+                    btn.className = 'quiz-src-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-coral text-white transition-all';
+                } else {
+                    btn.className = 'quiz-src-btn px-2.5 py-1 rounded-lg text-xs font-bold text-coral hover:bg-white/60 transition-all';
+                }
+            });
+        }
+
+        function setScriptFilter(script) {
+            state.scriptFilter = script;
+            document.querySelectorAll('.script-btn').forEach(btn => {
+                if (btn.dataset.script === script) {
+                    btn.className = 'script-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-navy shadow-sm';
+                } else {
+                    btn.className = 'script-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-600 hover:text-navy';
+                }
+            });
+            updateDeck();
+            if (state.appMode === 'quiz') nextQuizQuestion();
+        }
+
+        function renderSubFilters() {
+            const container = document.getElementById('sub-filters');
+            const activeMode = getActiveContentMode();
+
+            if (activeMode === 'char') {
+                container.innerHTML = KANA_ROWS.map(row => `
+                    <button onclick="setRowFilter('${row.id}')" 
+                        class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold border transition-all
+                        ${state.rowFilter === row.id 
+                            ? 'bg-navy text-white border-navy shadow-sm' 
+                            : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">
+                        ${row.label}
+                    </button>
+                `).join('');
+            } else {
+                container.innerHTML = WORD_CATEGORIES.map(cat => `
+                    <button onclick="setCategoryFilter('${cat.id}')" 
+                        class="shrink-0 px-3.5 py-1 rounded-full text-xs font-semibold border transition-all
+                        ${state.categoryFilter === cat.id 
+                            ? 'bg-navy text-white border-navy shadow-sm' 
+                            : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">
+                        ${cat.label}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function setRowFilter(rowId) {
+            state.rowFilter = rowId;
+            renderSubFilters();
+            updateDeck();
+            if (state.appMode === 'quiz') nextQuizQuestion();
+        }
+
+        function setCategoryFilter(catId) {
+            state.categoryFilter = catId;
+            renderSubFilters();
+            updateDeck();
+            if (state.appMode === 'quiz') nextQuizQuestion();
+        }
+
+        // 현재 필터 기준 전체 풀 (모르는 카드만 보기 제외 - 진행률 계산용)
+        function getFilteredPool(ignoreUnknownToggle = false) {
+            const activeMode = getActiveContentMode();
+            const sourceList = activeMode === 'char' ? CHAR_CARDS : WORD_CARDS;
+
+            return sourceList.filter(item => {
+                const matchScript = state.scriptFilter === 'all' || item.type === state.scriptFilter;
+                const matchSub = activeMode === 'char'
+                    ? (state.rowFilter === 'all' || item.row === state.rowFilter)
+                    : (state.categoryFilter === 'all' || item.category === state.categoryFilter);
+                const matchUnknown = ignoreUnknownToggle || !state.unknownOnly || !state.masteredIds.has(item.id);
+                return matchScript && matchSub && matchUnknown;
+            });
+        }
+
+        function updateDeck() {
+            state.deck = getFilteredPool(false);
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            updateProgressBar();
+            renderCurrentCard();
+        }
+
+        function updateProgressBar() {
+            const fullPool = getFilteredPool(true);
+            const total = fullPool.length;
+            const masteredCount = fullPool.filter(c => state.masteredIds.has(c.id)).length;
+            const percent = total === 0 ? 0 : Math.round((masteredCount / total) * 100);
+
+            document.getElementById('progress-text').textContent = `${masteredCount} / ${total} 완료 (${percent}%)`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        /* =========================================================================
+           4. 플래시카드 렌더링 & 조작
+           ========================================================================= */
+        function renderCurrentCard() {
+            const container = document.getElementById('card-container');
+            const controls = document.getElementById('card-controls');
+            const emptyState = document.getElementById('empty-state');
+
+            if (state.deck.length === 0) {
+                container.classList.add('hidden');
+                controls.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            controls.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            const card = state.deck[state.currentIndex];
+            const inner = document.getElementById('flashcard-inner');
+            inner.classList.toggle('rotate-y-180', state.isFlipped);
+
+            const isWordMode = getActiveContentMode() === 'word';
+            const frontTextEl = document.getElementById('card-front-text');
+            const frontBadgesEl = document.getElementById('card-front-badges');
+
+            // 뱃지 스타일
+            const scriptBadge = card.type === 'hiragana'
+                ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">히라가나</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-coral-light text-coral border border-coral/20">카타카나</span>`;
+
+            if (!isWordMode) {
+                // --- 한 글자 모드 UI ---
+                frontBadgesEl.innerHTML = scriptBadge;
+                frontTextEl.textContent = card.char;
+                frontTextEl.className = 'font-jp font-bold text-navy text-8xl sm:text-9xl text-center leading-none';
+
+                const rowObj = KANA_ROWS.find(r => r.id === card.row);
+                document.getElementById('card-back-label').textContent = rowObj ? rowObj.label : '';
+                document.getElementById('card-back-kr').textContent = card.kr;
+                document.getElementById('card-back-ro').textContent = card.ro;
+                
+                document.getElementById('card-back-meaning-wrapper').classList.add('hidden');
+                document.getElementById('card-back-pair-wrapper').classList.remove('hidden');
+                document.getElementById('card-pair-label').textContent = card.pairName;
+                document.getElementById('card-pair-char').textContent = card.pairChar;
+
+                document.getElementById('card-back-bottom').innerHTML = `
+                    <div class="text-center">
+                        <span class="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-1">대표 단어</span>
+                        <div class="flex items-center justify-center gap-2">
+                            <span class="font-jp text-lg font-bold text-navy">${card.exampleWord}</span>
+                            <span class="text-stone-300">|</span>
+                            <span class="text-sm font-semibold text-stone-600">${card.exampleMeaning}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // --- 단어 모드 UI ---
+                const catLabel = card.category === 'brand'
+                    ? '브랜드'
+                    : (card.category === 'food_hira' ? '히라가나 음식·음료' : '카타카나 음식·음료');
+                const catBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700 border border-stone-200">${catLabel}</span>`;
+                frontBadgesEl.innerHTML = catBadge + scriptBadge;
+
+                frontTextEl.textContent = card.word;
+                // 단어 길이에 따라 폰트 크기 최적화
+                const len = card.word.length;
+                if (len <= 3) frontTextEl.className = 'font-jp font-bold text-navy text-6xl sm:text-7xl text-center leading-tight';
+                else if (len <= 5) frontTextEl.className = 'font-jp font-bold text-navy text-5xl sm:text-6xl text-center leading-tight';
+                else if (len <= 7) frontTextEl.className = 'font-jp font-bold text-navy text-3xl sm:text-5xl text-center leading-tight';
+                else frontTextEl.className = 'font-jp font-bold text-navy text-2xl sm:text-4xl text-center leading-tight';
+
+                document.getElementById('card-back-label').textContent = catLabel;
+                document.getElementById('card-back-kr').textContent = card.kr;
+                document.getElementById('card-back-ro').textContent = card.ro;
+
+                const meanWrap = document.getElementById('card-back-meaning-wrapper');
+                meanWrap.textContent = `뜻: ${card.meaning}`;
+                meanWrap.classList.remove('hidden');
+                document.getElementById('card-back-pair-wrapper').classList.add('hidden');
+
+                // 글자 분해 칩 생성
+                // 글자 분해 칩 생성 (breakdown 배열 우선 사용 - 요음·장음·촉음 정확 분해)
+                const breakdownPairs = card.breakdown || [...card.word].map(ch => [ch, CHAR_READING_MAP[ch] || '?']);
+                const chipsHtml = breakdownPairs.map(([ch, reading], idx) => {
+                    const isSpecial = reading === '받침' || reading === '장음';
+                    return `
+                        <div class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-xs font-semibold shadow-2xs
+                            ${isSpecial ? 'bg-coral-light border-coral/20 text-coral' : 'bg-white border-stone-200 text-navy'}">
+                            <span class="font-jp font-bold text-sm">${ch}</span>
+                            <span class="text-[11px] ${isSpecial ? 'text-coral' : 'text-stone-500'}">[${reading}]</span>
+                        </div>
+                        ${idx < breakdownPairs.length - 1 ? '<span class="text-stone-300 text-xs font-bold">+</span>' : ''}
+                    `;
+                }).join('');
+
+                document.getElementById('card-back-bottom').innerHTML = `
+                    <div class="text-center">
+                        <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-2">글자 분해</span>
+                        <div class="flex flex-wrap items-center justify-center gap-1">
+                            ${chipsHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 카운터
+            document.getElementById('card-counter').textContent = `${state.currentIndex + 1} / ${state.deck.length}`;
+
+            // 외웠어요 버튼 상태
+            const isMastered = state.masteredIds.has(card.id);
+            document.getElementById('card-mastered-badge').classList.toggle('hidden', !isMastered);
+            const mBtn = document.getElementById('mastered-btn');
+            const mIcon = document.getElementById('mastered-btn-icon');
+            const mText = document.getElementById('mastered-btn-text');
+
+            if (isMastered) {
+                mBtn.className = 'flex-1 py-3.5 px-4 bg-sage-light hover:bg-emerald-100 text-sage font-bold rounded-2xl border border-emerald-200 shadow-sm transition-all flex items-center justify-center gap-2 text-sm';
+                mIcon.className = 'w-5 h-5 text-sage';
+                mText.textContent = '암기 완료됨';
+            } else {
+                mBtn.className = 'flex-1 py-3.5 px-4 bg-white hover:bg-sage-light text-navy font-bold rounded-2xl border border-stone-200 shadow-sm transition-all flex items-center justify-center gap-2 text-sm';
+                mIcon.className = 'w-5 h-5 text-stone-400';
+                mText.textContent = '외웠어요';
+            }
+        }
+
+        function flipCard() {
+            if (state.deck.length === 0) return;
+            state.isFlipped = !state.isFlipped;
+            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.isFlipped);
+        }
+
+        function nextCard() {
+            if (state.deck.length === 0) return;
+            state.isFlipped = false;
+            state.currentIndex = (state.currentIndex + 1) % state.deck.length;
+            renderCurrentCard();
+        }
+
+        function prevCard() {
+            if (state.deck.length === 0) return;
+            state.isFlipped = false;
+            state.currentIndex = (state.currentIndex - 1 + state.deck.length) % state.deck.length;
+            renderCurrentCard();
+        }
+
+        function shuffleDeck() {
+            if (state.deck.length <= 1) return;
+            for (let i = state.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+            }
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            renderCurrentCard();
+            showToast('카드를 무작위로 섞었습니다.');
+        }
+
+        function toggleMastered() {
+            if (state.deck.length === 0) return;
+            const card = state.deck[state.currentIndex];
+            if (state.masteredIds.has(card.id)) {
+                state.masteredIds.delete(card.id);
+                showToast('미암기 상태로 변경했습니다.');
+            } else {
+                state.masteredIds.add(card.id);
+                showToast('암기 완료! 진행률에 반영되었습니다.');
+            }
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.masteredIds]));
+            updateProgressBar();
+
+            if (state.unknownOnly && state.masteredIds.has(card.id)) {
+                state.deck.splice(state.currentIndex, 1);
+                if (state.currentIndex >= state.deck.length) {
+                    state.currentIndex = Math.max(0, state.deck.length - 1);
+                }
+                state.isFlipped = false;
+            }
+            renderCurrentCard();
+        }
+
+        function resetUnknownFilter() {
+            state.unknownOnly = false;
+            document.getElementById('unknown-only-toggle').checked = false;
+            updateDeck();
+        }
+
+        /* =========================================================================
+           5. 퀴즈 모드 로직
+           ========================================================================= */
+        function nextQuizQuestion() {
+            state.quizAnswered = false;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const isWordQuiz = state.quizSource === 'word';
+            let pool = getFilteredPool(true);
+            if (pool.length < 4) {
+                // 필터에 4개 미만이면 전체 풀 사용
+                pool = isWordQuiz ? WORD_CARDS : CHAR_CARDS;
+            }
+
+            const answerCard = pool[Math.floor(Math.random() * pool.length)];
+            state.quizCurrentCard = answerCard;
+
+            // 문제 렌더링
+            const qTextEl = document.getElementById('quiz-question-text');
+            const qPrompt = document.getElementById('quiz-prompt');
+            const qBadges = document.getElementById('quiz-badges');
+
+            const scriptBadge = answerCard.type === 'hiragana'
+                ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">히라가나</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-coral-light text-coral">카타카나</span>`;
+
+            if (!isWordQuiz) {
+                qPrompt.textContent = '이 문자의 알맞은 발음은?';
+                qTextEl.textContent = answerCard.char;
+                qTextEl.className = 'font-jp font-bold text-navy text-8xl my-4';
+                qBadges.innerHTML = scriptBadge;
+            } else {
+                qPrompt.textContent = '이 단어의 알맞은 뜻/발음은?';
+                qTextEl.textContent = answerCard.word;
+                const len = answerCard.word.length;
+                qTextEl.className = len <= 4
+                    ? 'font-jp font-bold text-navy text-6xl sm:text-7xl my-4 break-keep'
+                    : (len <= 7
+                        ? 'font-jp font-bold text-navy text-4xl sm:text-5xl my-4 break-keep'
+                        : 'font-jp font-bold text-navy text-3xl sm:text-4xl my-4 break-keep');
+                const catLabel = answerCard.category === 'brand'
+                    ? '브랜드'
+                    : (answerCard.category === 'food_hira' ? '히라가나 음식·음료' : '카타카나 음식·음료');
+                qBadges.innerHTML = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700">${catLabel}</span>` + scriptBadge;
+            }
+
+            // 보기 4개 생성
+            const correctLabel = isWordQuiz ? answerCard.meaning : answerCard.kr;
+            const options = [correctLabel];
+            const allLabels = isWordQuiz
+                ? [...new Set(WORD_CARDS.map(w => w.meaning))]
+                : [...new Set(RAW_KANA_DATA.map(d => d.kr))];
+
+            while (options.length < 4) {
+                const rand = allLabels[Math.floor(Math.random() * allLabels.length)];
+                if (!options.includes(rand)) options.push(rand);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = options.map(opt => `
+                <button onclick="checkQuizAnswer(this, '${opt.replace(/'/g, "\\'")}')" 
+                    class="quiz-opt-btn py-4 px-4 bg-white hover:bg-stone-50 active:scale-[0.98] text-navy font-bold ${isWordQuiz ? 'text-base' : 'text-xl'} rounded-2xl border border-stone-200 shadow-sm transition-all">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function checkQuizAnswer(btn, selected) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+            state.quizTotal++;
+
+            const isWordQuiz = state.quizSource === 'word';
+            const card = state.quizCurrentCard;
+            const correctLabel = isWordQuiz ? card.meaning : card.kr;
+            const isCorrect = selected === correctLabel;
+
+            if (isCorrect) {
+                state.quizScore++;
+                state.quizStreak++;
+                btn.className = `quiz-opt-btn py-4 px-4 bg-sage text-white font-bold ${isWordQuiz ? 'text-base' : 'text-xl'} rounded-2xl border border-emerald-600 shadow-sm`;
+                document.getElementById('quiz-feedback-icon').textContent = '🎉';
+                document.getElementById('quiz-feedback-title').textContent = '정답입니다!';
+            } else {
+                state.quizStreak = 0;
+                btn.className = `quiz-opt-btn py-4 px-4 bg-coral text-white font-bold ${isWordQuiz ? 'text-base' : 'text-xl'} rounded-2xl border border-coral-hover shadow-sm`;
+                document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                    if (b.textContent.trim() === correctLabel) {
+                        b.className = `quiz-opt-btn py-4 px-4 bg-sage text-white font-bold ${isWordQuiz ? 'text-base' : 'text-xl'} rounded-2xl border border-emerald-600 shadow-sm`;
+                    }
+                });
+                document.getElementById('quiz-feedback-icon').textContent = '😅';
+                document.getElementById('quiz-feedback-title').textContent = '아쉬워요, 오답입니다.';
+            }
+
+            document.getElementById('quiz-score').textContent = state.quizScore;
+            document.getElementById('quiz-total').textContent = state.quizTotal;
+            document.getElementById('quiz-streak').textContent = `${state.quizStreak} 🔥`;
+
+            const descText = isWordQuiz
+                ? `${card.word} = ${card.kr} (${card.meaning})`
+                : `${card.char} = ${card.kr} (${card.ro})`;
+            document.getElementById('quiz-feedback-desc').textContent = descText;
+            document.getElementById('quiz-feedback').classList.remove('hidden');
+
+            speakJapanese(isWordQuiz ? card.word : card.char);
+        }
+
+        /* =========================================================================
+           6. 음성 합성 (Web Speech API) & 유틸리티
+           ========================================================================= */
+        function speakJapanese(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('이 브라우저는 음성 읽기를 지원하지 않습니다.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'ja-JP';
+            utter.rate = 0.85;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakCurrentCard(e) {
+            e.stopPropagation();
+            if (state.deck.length === 0) return;
+            const card = state.deck[state.currentIndex];
+            const text = getActiveContentMode() === 'word' ? card.word : card.char;
+            speakJapanese(text);
+        }
+
+        function speakQuizQuestion() {
+            if (!state.quizCurrentCard) return;
+            const text = state.quizSource === 'word' ? state.quizCurrentCard.word : state.quizCurrentCard.char;
+            speakJapanese(text);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2000);
+        }
+
+        // 앱 시작
+        init();
+    </script>
+</body>
+</html>
